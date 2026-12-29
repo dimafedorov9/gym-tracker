@@ -4,7 +4,9 @@ import { storage, num } from './util.js';
 
 export const state = {
   sessions: [], sets: [], plans: [], settings: {}, body: [],
-  bySession: new Map(), loaded: false, syncedAt: null, offline: false
+  bySession: new Map(), loaded: false, syncedAt: null, offline: false,
+  error: '',      // сервер ответил, но с ошибкой (не сеть): неверный токен, не JSON
+  sending: 0      // идёт отправка очереди
 };
 
 const listeners = new Set();
@@ -75,18 +77,24 @@ export function loadCache() {
 
 export async function refresh() {
   try {
-    const res = await call('bootstrap');
-    raw = { data: res.data, at: new Date().toISOString() };
-    storage('gt_cache', raw);
-    state.offline = false; state.syncedAt = raw.at;
-    rebuild(ingest(res.data));
-    await flushQueue(true);
+    const load = async () => {
+      const res = await call('bootstrap');
+      raw = { data: res.data, at: new Date().toISOString() };
+      storage('gt_cache', raw);
+      state.offline = false; state.error = ''; state.syncedAt = raw.at;
+      rebuild(ingest(res.data));
+    };
+    await load();
+    // очередь ушла уже после загрузки: без второй загрузки этих тренировок не было бы в кэше при следующем запуске без сети
+    if (pendingCount() && await flushQueue(true)) await load();
   } catch (e) {
-    state.offline = e.code === 'network';
+    failed(e);
     if (!raw) throw e;
   }
   emit();
 }
+
+const failed = e => { state.offline = e.code === 'network'; state.error = state.offline ? '' : e.message; };
 
 export const pendingCount = () => (storage('gt_queue') || []).length;
 
@@ -114,6 +122,7 @@ export async function saveSessions(list) {
 export async function flushQueue(silent) {
   const queue = storage('gt_queue') || [];
   if (!queue.length) return true;
+  state.sending++;
   try {
     try {
       await call('saveSessions', { items: queue.map(({ session, sets }) => ({ session, sets })) }, { timeout: 60000 });
@@ -123,13 +132,14 @@ export async function flushQueue(silent) {
       for (const q of queue) await call('saveSession', { session: q.session, sets: q.sets });
     }
   } catch (e) {
-    state.offline = e.code === 'network';
+    state.sending--; failed(e);
     if (!silent) emit();
     return false;
   }
+  state.sending--;
   const sent = new Set(queue.map(q => q.session.id + '|' + (q.v || '')));
   storage('gt_queue', (storage('gt_queue') || []).filter(q => !sent.has(q.session.id + '|' + (q.v || ''))));
-  state.offline = false;
+  state.offline = false; state.error = '';
   if (!silent) await refresh();
   return true;
 }

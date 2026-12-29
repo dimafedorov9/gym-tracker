@@ -194,7 +194,7 @@ export function insights() {
   const in28 = S.filter(s => daysBetween(s.date, today) < 28).length;
   const prev28 = S.filter(s => { const d = daysBetween(s.date, today); return d >= 28 && d < 56; }).length;
   if (in28) {
-    const t = `За 4 недели ${in28} ${plural(in28, 'тренировка', 'тренировки', 'тренировок')} — в среднем ${fmt(in28 / 4)} в неделю` +
+    const t = `За 4 недели ${in28} ${plural(in28, 'тренировка', 'тренировки', 'тренировок')}, в среднем ${fmt(in28 / 4)} в\u00a0неделю` +
       (prev28 ? (in28 > prev28 ? ', чаще, чем месяцем раньше.' : in28 < prev28 ? `, реже, чем месяцем раньше (${prev28}).` : ', как и месяцем раньше.') : '.');
     out.push({ tone: in28 >= 10 ? 'good' : 'info', text: t });
   }
@@ -207,11 +207,11 @@ export function insights() {
   }
   const plateau = trends.filter(t => t.plateau >= 4);
   if (plateau.length) {
-    out.push({ tone: 'warn', text: `Без нового рекорда ${plateau.sort((a, b) => b.plateau - a.plateau).slice(0, 3).map(t => `${t.ex} — ${t.plateau} ${plural(t.plateau, 'тренировку', 'тренировки', 'тренировок')}`).join('; ')}. Можно обсудить с тренером смену схемы.` });
+    out.push({ tone: 'warn', text: `Давно без рекорда: ${plateau.sort((a, b) => b.plateau - a.plateau).slice(0, 3).map(t => `${t.ex} (${t.plateau}\u00a0${plural(t.plateau, 'тренировка', 'тренировки', 'тренировок')})`).join(', ')}. Можно обсудить с тренером смену схемы.` });
   }
   const longest = trends.filter(t => t.first && t.lastBest).sort((a, b) => b.totalPct - a.totalPct)[0];
   if (longest && longest.totalPct > 0) {
-    out.push({ tone: 'good', text: `С начала журнала ${longest.ex}: оценка 1ПМ ${fmt(longest.first)} → ${fmt(longest.lastBest)} кг (+${fmt(longest.totalPct, 0)}%).` });
+    out.push({ tone: 'good', text: `С начала журнала ${longest.ex}: оценка 1ПМ выросла с ${fmt(longest.first)} до ${fmt(longest.lastBest)} кг, это\u00a0+${fmt(longest.totalPct, 0)}%.` });
   }
 
   const vol = groupVolume(9);
@@ -221,8 +221,8 @@ export function insights() {
     const pull = (vol['Спина'] || 0) + (vol['Бицепс'] || 0);
     if (push && pull) {
       const r = push / pull;
-      if (r > 1.3) out.push({ tone: 'warn', text: `За последние 9 тренировок жимовых рабочих подходов (грудь, трицепс, плечи) ${push}, тяговых (спина, бицепс) ${pull} — в ${fmt(r)} раза меньше.` });
-      else if (r < 0.77) out.push({ tone: 'warn', text: `За последние 9 тренировок тяговых рабочих подходов ${pull}, жимовых ${push} — в ${fmt(1 / r)} раза меньше.` });
+      if (r > 1.3) out.push({ tone: 'warn', text: `За последние 9 тренировок жимовых рабочих подходов (грудь, трицепс, плечи) ${push}, тяговых (спина, бицепс) ${pull}. Это в\u00a0${fmt(r)}\u00a0раза меньше.` });
+      else if (r < 0.77) out.push({ tone: 'warn', text: `За последние 9 тренировок тяговых рабочих подходов ${pull}, жимовых ${push}. Это в\u00a0${fmt(1 / r)}\u00a0раза меньше.` });
       else out.push({ tone: 'info', text: `Баланс жимов и тяг ровный: ${push} против ${pull} рабочих подходов за последние 9 тренировок.` });
     }
   }

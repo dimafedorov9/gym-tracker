@@ -1,0 +1,173 @@
+/* Экран идущей тренировки. Свои классы с приставкой tr-, чтобы не зависеть от app.css; цвет — --acc из .plan-N. */
+
+body[data-view="workout"] { padding-bottom: 0; overflow: visible; }
+body[data-view="workout"] .tabbar { display: none; }
+body[data-view="workout"] main { padding: 0; max-width: none; }
+
+.tr { --gut: 16px; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.tr.resting { padding-bottom: calc(env(safe-area-inset-bottom) + 108px); }
+.tr button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tr svg:not(.bm-svg):not(.plate):not(.barbell) { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tr-vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tr-bar, .tr-prog, .tr-list, .tr-foot { max-width: 640px; margin-inline: auto; }
+
+.tr-ic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; border-radius: 50%; }
+.tr-ic svg { stroke-width: 2.8; }
+.tr .tr-dots { stroke-width: 4; }
+
+/* ---------- Шапка ---------- */
+.tr-top { position: sticky; top: 0; z-index: 5; background: var(--acc); color: var(--acc-ink); padding: calc(env(safe-area-inset-top) + 8px) 0 12px; }
+.tr-top :focus-visible { outline-color: var(--acc-ink); }
+.tr-bar { display: flex; align-items: center; padding: 0 4px; }
+.tr-title { flex: 1; min-width: 0; }
+.tr-title h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-date { position: relative; display: block; width: fit-content; max-width: 100%; font-size: 14px; line-height: 20px; }
+.tr-date span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* сам календарь — системный: прозрачное поле лежит поверх подписи и крупнее её, чтобы попасть пальцем */
+.tr-date input { position: absolute; inset: -12px 0; width: 100%; height: 44px; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+.tr-date:focus-within { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
+.tr-clock { flex: none; text-align: right; line-height: 1; padding-left: 10px; }
+.tr-clock b { display: block; font-family: var(--display); font-weight: 800; font-size: 28px; font-variant-numeric: tabular-nums; }
+.tr-clock b:empty { display: none; }
+.tr-clock span { font-size: 14px; line-height: 20px; }
+.tr-prog { display: flex; align-items: center; gap: 7px; height: 16px; padding: 0 var(--gut); margin-top: 6px; box-sizing: content-box; }
+.tr-prog { max-width: calc(640px - 2 * var(--gut)); }
+.tr-prog span { display: flex; align-items: center; gap: 2px; flex: 1 1 0; min-width: 0; }
+.tr-prog i { flex: 1 1 0; min-width: 1px; height: 8px; border-radius: 1.5px; background: color-mix(in srgb, currentColor 34%, transparent); transition: height 0.18s, background 0.18s; }
+.tr-prog i.on { background: currentColor; }
+.tr-prog i.cur { height: 16px; }
+.tr-prog i.cur:not(.on) { background: color-mix(in srgb, currentColor 62%, transparent); }
+
+/* ---------- Список упражнений ---------- */
+.tr-ex { border-bottom: 1px solid var(--line); }
+.tr-ex-h { display: flex; align-items: center; padding-right: 4px; }
+.tr-ex-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px 10px var(--gut); background: none; border: 0; text-align: left; color: inherit; font: inherit; }
+.tr-ex-n { flex: 1; min-width: 0; }
+.tr-ex-n b { display: block; font-weight: 650; font-size: 17px; line-height: 1.2; text-wrap: balance; }
+.tr-ex-n small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--mute); }
+.tr-ex.open:not(.complete) .tr-ex-c { display: none; }   /* номер подхода стоит крупно ниже */
+.tr-ex-c { flex: none; font-size: 15px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.tr .tr-ok { box-sizing: border-box; display: block; flex: none; width: 26px; height: 26px; padding: 3px; border-radius: 50%; background: var(--acc); color: var(--acc-ink); stroke-width: 3; }
+.tr-ex.complete:not(.open) .bm-mini { opacity: 0.55; }
+.tr-ex.skipped:not(.open) :is(.bm-mini, b) { opacity: 0.5; }
+.tr-ex.skipped b { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.tr-ex.open { background: var(--surface); border-bottom: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); margin-bottom: 8px; }
+.tr-ex.open:not(:first-child) { border-radius: var(--r-lg); margin-top: 8px; }
+.tr-ex:has(+ .tr-ex.open) { border-bottom: 0; }
+.tr-ex.open .tr-ex-n b { font-family: var(--display); font-weight: 800; font-size: 27px; line-height: 0.95; }
+.tr-ex-b { padding: 0 var(--gut) 16px; }
+.tr-tip { margin: 0 0 10px; font-size: 15px; color: var(--mute); }
+.tr-note { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 10px 12px; border: 0; border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+
+/* ---------- Текущий подход ---------- */
+.tr-st-h { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.tr-st-h h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.tr-st-h > span { font-size: 15px; color: var(--mute); }
+.tr-st-h button { margin-left: auto; min-height: 48px; padding: 0 0 0 12px; display: flex; align-items: center; gap: 6px; background: none; border: 0; font: inherit; font-size: 15px; color: var(--mute); }
+.tr-nums { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+.tr-col { min-width: 0; text-align: center; }
+.tr-lab { display: block; font-size: 14px; line-height: 18px; color: var(--mute); }
+.tr-lab.less { color: var(--yellow-ink); font-weight: 600; }
+.tr-lab.more { color: var(--green); font-weight: 600; }
+.tr-val { box-sizing: border-box; display: block; width: 100%; height: 92px; margin: 0; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); text-align: center; font-family: var(--display); font-weight: 800; font-size: 104px; line-height: 92px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; }
+.tr-val[data-len="5"] { font-size: 84px; }
+.tr-val:is([data-len="6"], [data-len="7"]) { font-size: 64px; }
+.tr-val::placeholder { color: var(--mute); opacity: 1; }
+.tr-val:focus { outline: 3px solid var(--acc); outline-offset: 0; }
+.tr-pm { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.tr-pm button { height: 60px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r); background: var(--surface-2); color: var(--ink); }
+.tr-pm button svg { width: 30px; height: 30px; stroke-width: 3; }
+.tr-pm button:active { background: var(--ink); color: var(--surface); }
+
+.tr-plates { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 56px; margin-top: 12px; }
+.tr-plates .barbell { flex: 0 1 auto; min-width: 0; }
+.tr-plates p { margin: 0; font-size: 14px; line-height: 1.2; color: var(--mute); }
+.tr-plates p span { display: block; }
+.tr-plates p b { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; color: var(--ink); }
+
+.tr-cmp { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0 0; min-height: 42px; }
+.tr-cmp div { min-width: 0; }
+.tr-cmp dt { font-size: 14px; line-height: 18px; color: var(--mute); }
+.tr-cmp dd { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tr-cmp .up dd { color: var(--green); }
+
+.tr-done, .tr-undo { width: 100%; min-height: 66px; border: 0; border-radius: var(--r); font: inherit; font-size: 20px; font-weight: 700; }
+.tr-done { margin-top: 12px; background: var(--acc); color: var(--acc-ink); }
+.tr-done:active { background: color-mix(in oklab, var(--acc) 82%, #000); }
+.tr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tr-undo { margin-top: 12px; background: none; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.tr-stage.swap .tr-val { animation: tr-swap 0.18s ease-out; }
+@keyframes tr-swap { from { transform: translateX(18px); opacity: 0.2; } }
+
+/* ---------- Все подходы строками ---------- */
+.tr-last { margin: 18px 0 6px; font-size: 14px; line-height: 1.35; color: var(--mute); }
+.tr-last q { display: block; quotes: '«' '»'; }
+.tr-rows { list-style: none; margin: 0 calc(-1 * var(--gut)); padding: 0; }
+.tr-row { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 12px; padding: 6px var(--gut); border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+.tr-no { flex: none; width: 18px; font-size: 15px; color: var(--mute); }
+.tr-row b { flex: none; min-width: 76px; font-size: 18px; font-weight: 650; white-space: nowrap; }
+.tr-row:not(.done) b { color: var(--mute); }
+.tr-inf { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; column-gap: 10px; font-size: 14px; line-height: 1.3; }
+.tr-inf em { font-style: normal; color: var(--mute); min-width: 0; overflow-wrap: anywhere; }
+.tr-inf .less { color: var(--yellow-ink); }
+.tr-inf .up { color: var(--green); font-weight: 600; }
+.tr-un { flex: none; box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--mute) 80%, transparent); }
+.tr-row.cur { background: var(--surface-2); box-shadow: inset 5px 0 0 var(--acc); }
+.tr-row.cur b { color: var(--ink); }
+.tr-row.cur .tr-un { border-color: var(--ink); }
+.tr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 calc(-1 * var(--gut)); padding: 14px var(--gut) 0; border-top: 1px solid var(--line); }
+.tr-acts .chip { min-height: 44px; }
+
+.tr-foot { display: grid; gap: 10px; padding: 24px var(--gut) 8px; }
+.tr-foot .btn { width: 100%; min-height: 56px; }
+.tr-finish { background: var(--surface-2); color: var(--ink); }
+.tr-finish.ready { background: var(--acc); color: var(--acc-ink); }
+
+/* ---------- Отдых ---------- */
+.tr-rest { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px); border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--rest); color: var(--panel-ink); }
+/* в тёмной теме список почти того же цвета, что панель: плашка светлее, чтобы лежала поверх */
+.tr { --rest: var(--panel); }
+:root[data-theme="dark"] .tr { --rest: color-mix(in oklab, var(--surface-2) 88%, var(--ink)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tr { --rest: color-mix(in oklab, var(--surface-2) 88%, var(--ink)); } }
+.tr-ring { flex: none; position: relative; width: 76px; height: 76px; }
+.tr-ring span { position: absolute; inset: 0; }
+.tr-ring .plate { display: block; width: 100%; height: 100%; }
+.tr-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.tr-rest.over .tr-ring b { font-size: 24px; }
+.tr-rest-l { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; padding-left: 4px; }
+.tr-rest button { flex: none; min-width: 52px; height: 52px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--r); background: color-mix(in oklab, currentColor 14%, transparent); color: inherit; font: inherit; font-weight: 650; font-size: 17px; font-variant-numeric: tabular-nums; }
+.tr-rest button:active { background: var(--panel-ink); color: var(--panel); }
+.tr-rest.over { --plate-hole: var(--acc); }
+.tr-rest.over .tr-ring b { color: var(--acc-ink); }
+.tr-rest.over .tr-ring { animation: tr-over 0.35s ease-out; }
+.tr-rest.over .tr-rest-l { font-weight: 700; }
+@keyframes tr-over { 40% { transform: scale(1.12); } }
+
+/* ---------- Шторки ---------- */
+.tr-rate { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.tr-rate button { height: 64px; padding: 0; border: 0; border-radius: var(--r); background: var(--surface-2); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; }
+.tr-rate [aria-checked="true"] { background: var(--acc); color: var(--acc-ink); }
+.tr-rate-l { min-height: 20px; display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 16px; font-size: 14px; color: var(--mute); }
+.tr-rate-l b { color: var(--ink); font-weight: 650; }
+.btn.tr-save { background: var(--acc); color: var(--acc-ink); }
+.tr-pick { max-height: 46vh; overflow: auto; margin: 0 0 12px; }
+.tr-pick h3 { margin: 14px 0 4px; font-size: 15px; font-weight: 600; color: var(--mute); }
+.tr-pick section:first-child h3 { margin-top: 0; }
+.tr-pick button { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 6px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.25; text-align: left; }
+.tr-pick [hidden] { display: none; }
+
+@media (max-width: 374px) {
+  .tr { --gut: 14px; }
+  .tr-val { font-size: 96px; }
+  .tr-val[data-len="5"] { font-size: 76px; }
+  .tr-title h1, .tr-clock b { font-size: 25px; }
+  .tr-rest button { min-width: 48px; }
+  .tr-rest-l { font-size: 14px; }
+}
+@media (min-width: 700px) {
+  .tr-list { padding-top: 16px; }
+  .tr-ex.open, .tr-ex.open:not(:first-child) { border-radius: var(--r-lg); }
+}
+@media (prefers-reduced-motion: reduce) { .tr *, .tr-stage.swap .tr-val { transition: none !important; animation: none !important; } }

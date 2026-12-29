@@ -42,7 +42,7 @@ export async function call(action, payload, opts = {}) {
     throw new ApiError(e.name === 'AbortError' ? 'Сервер не ответил вовремя' : 'Нет связи с сервером', 'network');
   } finally { clearTimeout(t); }
   let data;
-  try { data = await res.json(); } catch (e) { throw new ApiError('Сервер вернул не JSON — проверьте адрес развёртывания', 'format'); }
+  try { data = await res.json(); } catch (e) { throw new ApiError('Сервер вернул не JSON, проверьте адрес развёртывания', 'format'); }
   if (!data.ok) throw new ApiError(data.message || data.error || 'Ошибка сервера', data.error);
   return data;
 }

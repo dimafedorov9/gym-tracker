@@ -4,35 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Журнал зала</title>
-  <meta name="theme-color" content="#1f4fa8">
+  <meta name="theme-color" content="#e4e6e6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15181b" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Журнал зала">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/premium.css">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- ?v=… — номер выкладки. GitHub Pages разрешает телефону 10 минут брать файлы из кэша: без номера новая страница могла бы получить
+       старые стили и модули. После правок поменяйте число здесь (во всех строках) и в sw.js (const V). -->
+  <link rel="stylesheet" href="css/fonts.css?v=4">
+  <link rel="stylesheet" href="css/tokens.css?v=4">
+  <link rel="stylesheet" href="css/app.css?v=4">
+  <link rel="stylesheet" href="css/workout.css?v=4">
+  <link rel="stylesheet" href="css/result.css?v=4">
+  <link rel="stylesheet" href="css/premium.css?v=4">
+  <script type="importmap">
+  { "imports": {
+    "./js/api.js": "./js/api.js?v=4",
+    "./js/bodymap-data.js": "./js/bodymap-data.js?v=4",
+    "./js/calc.js": "./js/calc.js?v=4",
+    "./js/charts.js": "./js/charts.js?v=4",
+    "./js/logo.js": "./js/logo.js?v=4",
+    "./js/muscles.js": "./js/muscles.js?v=4",
+    "./js/plates.js": "./js/plates.js?v=4",
+    "./js/result.js": "./js/result.js?v=4",
+    "./js/share.js": "./js/share.js?v=4",
+    "./js/store.js": "./js/store.js?v=4",
+    "./js/textfmt.js": "./js/textfmt.js?v=4",
+    "./js/ui.js": "./js/ui.js?v=4",
+    "./js/util.js": "./js/util.js?v=4",
+    "./js/workout.js": "./js/workout.js?v=4",
+    "./js/year.js": "./js/year.js?v=4"
+  } }
+  </script>
   <script>
-    // оформление и тема до первой отрисовки, чтобы не мигало
-    try {
-      var p = JSON.parse(localStorage.getItem('gt_prefs') || '{}');
-      if (p.skin === 'premium') document.documentElement.dataset.skin = 'premium';
-      if (p.theme === 'light' || p.theme === 'dark') document.documentElement.dataset.theme = p.theme;
-    } catch (e) {}
+    // палитра и тема до первой отрисовки, чтобы не мигало
+    (function () {
+      var root = document.documentElement, p = {};
+      try { p = JSON.parse(localStorage.getItem('gt_prefs') || '{}') || {}; } catch (e) {}
+      if (p.design !== 2) {   // один раз после обновления показываем новое оформление, потом выбор за владельцем
+        p.skin = 'plates'; p.design = 2;
+        try { localStorage.setItem('gt_prefs', JSON.stringify(p)); } catch (e) {}
+      }
+      root.dataset.skin = p.skin === 'classic' || p.skin === 'premium' ? p.skin : 'plates';
+      if (p.theme === 'light' || p.theme === 'dark') root.dataset.theme = p.theme;
+    })();
   </script>
 </head>
 <body>
   <main id="main"></main>
   <nav class="tabbar" aria-label="Разделы">
-    <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h3v4H3zM18 10h3v4h-3zM6 7h3v10H6zM15 7h3v10h-3zM9 11h6v2H9z"/></svg><span>Сегодня</span></a>
-    <a href="#/progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-6 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Прогресс</span></a>
-    <a href="#/body" data-tab="body"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm7 3a5 5 0 0 0-4.6 3h2.3a3 3 0 0 1 4.6 0h2.3A5 5 0 0 0 12 7zm-.6 3.6L13 12l1.4-1.4-1.6-.6z"/></svg><span>Тело</span></a>
-    <a href="#/stats" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10zM10.5 20V4h3v16zM17 20v-7h3v7z"/></svg><span>Статистика</span></a>
-    <a href="#/history" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v3H5zM5 10.5h14v3H5zM5 17h14v3H5z"/></svg><span>История</span></a>
+    <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 6.6a5.4 5.4 0 0 1 5.4 5.4M12 17.4A5.4 5.4 0 0 1 6.6 12"/></svg><span>Сегодня</span></a>
+    <a href="#/progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19.500h17M4 14.500l4.6-4.6 3.8 3.300L20 5.500M15.2 5h5v5"/></svg><span>Прогресс</span></a>
+    <a href="#/body" data-tab="body"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M7.2 10.500a5.4 5.4 0 0 1 9.6 0zM12 10.500l1.7-2.6"/></svg><span>Тело</span></a>
+    <a href="#/stats" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.500h17M6.5 16.500v-4M12 16.500v-12M17.5 16.500V9"/></svg><span>Статистика</span></a>
+    <a href="#/history" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.8 14.300h3M7.8 17.300h7"/></svg><span>История</span></a>
   </nav>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

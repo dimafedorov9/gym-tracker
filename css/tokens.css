@@ -1,0 +1,66 @@
+/* Токены оформления «Блины».
+   Цвета — из зала: резина пола, магнезия и маркировка олимпийских блинов.
+   Каждая тренировка по порядку ротации получает свой блин: №1 — красный (25 кг), №2 — синий (20), №3 — жёлтый (15), №4 — зелёный (10).
+   Цвет тренировки — единственный яркий цвет на экране; всё остальное нейтральное.
+   Имена --blue, --surface и т. д. сохранены из прошлой версии: на них держатся палитры «Классика» и «Премиум». */
+
+:root {
+  /* блины: заливка и цвет текста на ней */
+  --p1: #d0212b; --p1-ink: #ffffff;
+  --p2: #1a5cb0; --p2-ink: #ffffff;
+  --p3: #f4b81c; --p3-ink: #1d1a10;
+  --p4: #1b824b; --p4-ink: #ffffff;
+  --p5: #d9dad6; --p5-ink: #1d1f22;
+
+  --bg: #e4e6e6; --surface: #fafaf8; --surface-2: #eceeed; --ink: #1a1d20; --mute: #5b6268; --line: #d3d7d7;
+  --blue: #1a1d20; --blue-ink: #fafaf8; --blue-soft: #dfe2e2;      /* основное действие — «резина» */
+  --red: #c41d27; --red-soft: #f8dfdf; --yellow: #e2a400; --yellow-ink: #6a4d00; --yellow-soft: #fbeec6;
+  --green: #17774a; --green-soft: #d9eee1;
+  /* панель со схемой мышц тёмная в обеих темах: на ней хорошо видны все пять цветов */
+  --panel: #212529; --panel-ink: #f3f2ec; --panel-mute: #a4abb1; --panel-line: #383e44;
+  --body: #3a4147; --body-r: #505a62;
+
+  --acc: var(--p1); --acc-ink: var(--p1-ink);   /* цвет текущей тренировки, меняется классами .plan-1 … .plan-5 */
+  --heat: var(--acc);
+  --r-lg: 20px; --r: 14px; --r-sm: 9px; --tab-h: 64px;
+  --font: 'Sofia Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Sofia Sans Extra Condensed', 'Sofia Sans', 'Arial Narrow', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15181b; --surface: #202427; --surface-2: #2b3034; --ink: #f3f2ec; --mute: #a0a7ad; --line: #353b40;
+  --blue: #f3f2ec; --blue-ink: #15181b; --blue-soft: #343a3f;
+  --red: #ff6b6b; --red-soft: #45222a; --yellow: #f6c33c; --yellow-ink: #f6c33c; --yellow-soft: #3d3317; --green: #4fc98a; --green-soft: #1b3a2b;
+  --panel: #202427; --panel-line: #353b40; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #15181b; --surface: #202427; --surface-2: #2b3034; --ink: #f3f2ec; --mute: #a0a7ad; --line: #353b40;
+  --blue: #f3f2ec; --blue-ink: #15181b; --blue-soft: #343a3f;
+  --red: #ff6b6b; --red-soft: #45222a; --yellow: #f6c33c; --yellow-ink: #f6c33c; --yellow-soft: #3d3317; --green: #4fc98a; --green-soft: #1b3a2b;
+  --panel: #202427; --panel-line: #353b40; color-scheme: dark; }
+
+.plan-1 { --acc: var(--p1); --acc-ink: var(--p1-ink); --heat: #ff4a4f; }
+.plan-2 { --acc: var(--p2); --acc-ink: var(--p2-ink); --heat: #4d9bff; }
+.plan-3 { --acc: var(--p3); --acc-ink: var(--p3-ink); --heat: #ffc42e; }
+.plan-4 { --acc: var(--p4); --acc-ink: var(--p4-ink); --heat: #3fd083; }
+.plan-5 { --acc: var(--p5); --acc-ink: var(--p5-ink); --heat: #ecebe4; }
+.heat-all { --heat: #ff4a4f; }
+
+/* ---------- Схема мышц ---------- */
+.bm { display: flex; justify-content: center; gap: 6%; }
+.bm-v { margin: 0; flex: 1 1 0; max-width: 230px; text-align: center; }
+.bm-v figcaption { font-size: 13px; color: var(--panel-mute); margin-top: 6px; }
+.bm-svg { display: block; width: 100%; height: auto; }
+.bm-o { fill: var(--body); }
+.bm-r { fill: var(--body-r); stroke: var(--panel); stroke-width: 1.4; stroke-linejoin: round; }
+.bm-r.l1 { fill: color-mix(in oklab, var(--heat) 38%, var(--body-r)); }
+.bm-r.l2 { fill: color-mix(in oklab, var(--heat) 68%, var(--body-r)); }
+.bm-r.l3 { fill: var(--heat); }
+.bm-i .bm-r[data-z] { cursor: pointer; }
+.bm-i.has-sel .bm-r:not(.sel) { opacity: 0.35; }
+.bm-i .bm-r.sel { stroke: var(--panel-ink); stroke-width: 2.4; }
+.bm-a .bm-r.l1, .bm-a .bm-r.l2, .bm-a .bm-r.l3 { animation: bm-on 0.5s ease-out backwards; animation-delay: var(--d, 0ms); }
+/* начальный цвет — в том же oklab, иначе Chromium сбивается при переходе и зоны вспыхивают */
+@keyframes bm-on { from { fill: color-mix(in oklab, var(--heat) 0%, var(--body-r)); } }
+.bm-mini { display: block; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: var(--panel); flex: none; }
+.bm-mini .bm-r { stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .bm-a .bm-r { animation: none !important; } }
